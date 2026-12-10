@@ -1,44 +1,47 @@
 import { Eye } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
-interface VideoCardProps {
+import { Skeleton } from "@/components/ui/skeleton";
+import { ThumbnailSkeleton } from "./thumbnail-skeleton";
+import { YouTubeThumbnail } from "./youtube-thumbnail";
+
+export interface VideoCardProps {
 	id: string;
+	youtubeId: string;
 	title: string;
-	thumbnailUrl: string;
 	viewCount: number;
 }
 
-export function VideoCard({
-	id,
-	title,
-	thumbnailUrl,
-	viewCount,
-}: VideoCardProps) {
+export function VideoCard({ id, youtubeId, title, viewCount }: VideoCardProps) {
 	return (
-		<Link href={`/video/${id}`} className="group block w-full max-w-sm">
-			<div className="overflow-hidden rounded-2xl">
-				<Image
-					src={thumbnailUrl}
-					alt={title}
-					width={420}
-					height={240}
-					className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
-				/>
-			</div>
+		<Link href={`/video/${id}`} className="group block w-full">
+			<YouTubeThumbnail
+				youtubeId={youtubeId}
+				title={title}
+				className="rounded-2xl"
+				imageClassName="group-hover:scale-105"
+			/>
 
-			<div className="mt-3 flex flex-col items-start">
-				<h3 className="line-clamp-1 text-xl font-semibold text-white transition-colors group-hover:text-neutral-300">
+			<div className="mt-3 flex flex-col items-start gap-1">
+				<h3 className="line-clamp-1 text-lg font-semibold text-white transition-colors group-hover:text-neutral-300 sm:text-xl">
 					{title}
 				</h3>
 
-				<span className="text-sm text-neutral-400 w-full">
-					<div className="flex gap-1">
-						<Eye className="pt-0.5" size={18} />{" "}
-						{viewCount.toLocaleString()} Views
-					</div>
+				<span className="flex items-center gap-1 text-sm text-neutral-400">
+					<Eye className="size-4" />
+					{viewCount.toLocaleString()} Views
 				</span>
 			</div>
 		</Link>
+	);
+}
+
+export function VideoCardSkeleton() {
+	return (
+		<div className="flex w-full flex-col gap-3">
+			<ThumbnailSkeleton className="rounded-2xl" />
+			<Skeleton className="h-6 w-3/4" />
+			<Skeleton className="h-4 w-1/3" />
+		</div>
 	);
 }

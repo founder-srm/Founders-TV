@@ -1,11 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Clock3, Eye, Play } from "lucide-react";
-import {Video} from "@/services/videos";
+import { Eye, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { YouTubeThumbnail } from "@/components/video/youtube-thumbnail";
+import type { CollectionVideo } from "@/services/collections";
 
-
-export function CollectionVideoCard({ video }: { video: Video }) {
+export function CollectionVideoCard({ video }: { video: CollectionVideo }) {
 	return (
 		<article
 			className="
@@ -22,17 +21,11 @@ export function CollectionVideoCard({ video }: { video: Video }) {
 		>
 			{/* Thumbnail */}
 
-			<div className="relative aspect-video overflow-hidden">
-				<Image
-					src={video.thumbnailUrl ?? ""}
-					alt={video.title}
-					fill
-					className="
-                        object-cover
-                        transition-transform
-                        duration-500
-                        group-hover:scale-105
-                    "
+			<div className="relative">
+				<YouTubeThumbnail
+					youtubeId={video.youtubeId}
+					title={video.title}
+					imageClassName="group-hover:scale-105"
 				/>
 
 				{/* <div

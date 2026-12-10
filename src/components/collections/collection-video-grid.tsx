@@ -3,10 +3,10 @@
 import { Film } from "lucide-react";
 
 import { CollectionVideoCard } from "./collection-video-card";
-import { Video } from "@/services/videos";
+import type { CollectionVideo } from "@/services/collections";
 
 interface CollectionVideoGridProps {
-	videos: Video[];
+	videos: CollectionVideo[];
 }
 
 export function CollectionVideoGrid({ videos }: CollectionVideoGridProps) {
@@ -14,7 +14,7 @@ export function CollectionVideoGrid({ videos }: CollectionVideoGridProps) {
 		<section className="space-y-8">
 			{/* Header */}
 
-			<div className="flex items-center justify-between">
+			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div>
 					<p
 						className="
@@ -30,7 +30,7 @@ export function CollectionVideoGrid({ videos }: CollectionVideoGridProps) {
 					<h2
 						className="
                             mt-2
-                            text-4xl
+                            text-2xl sm:text-4xl
                             font-bold
                             text-white
                         "
@@ -43,7 +43,7 @@ export function CollectionVideoGrid({ videos }: CollectionVideoGridProps) {
 					className="
                         flex
                         items-center
-                        gap-2
+                        gap-2 self-start sm:self-auto
                         rounded-full
                         border
                         border-white/10
@@ -76,7 +76,7 @@ export function CollectionVideoGrid({ videos }: CollectionVideoGridProps) {
 					className="
                         grid
                         gap-6
-                        md:grid-cols-2
+                        sm:grid-cols-2
                         xl:grid-cols-3
                     "
 				>
@@ -98,7 +98,7 @@ function EmptyState() {
                 border-dashed
                 border-white/10
                 bg-white/[0.03]
-                py-20
+                px-6 py-12 sm:py-20
                 text-center
             "
 		>

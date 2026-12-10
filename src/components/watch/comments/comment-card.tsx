@@ -39,11 +39,11 @@ export function CommentCard({
 	return (
 		<article
 			className="
-                rounded-[28px]
+                rounded-2xl sm:rounded-[28px]
                 border
                 border-white/10
                 bg-white/[0.035]
-                p-6
+                p-4 sm:p-6
                 backdrop-blur-xl
                 transition-all
                 duration-300
@@ -54,8 +54,8 @@ export function CommentCard({
 			{/* Header */}
 
 			<div className="flex items-start justify-between">
-				<div className="flex items-center gap-4">
-					<Avatar className="h-12 w-12">
+				<div className="flex min-w-0 items-center gap-3 sm:gap-4">
+					<Avatar className="size-10 sm:size-12">
 						<AvatarImage src={author.image ?? undefined} />
 
 						<AvatarFallback>{author.name[0]}</AvatarFallback>
@@ -64,8 +64,7 @@ export function CommentCard({
 					<div>
 						<h4
 							className="
-                                text-lg
-                                font-semibold
+                                text-base font-semibold sm:text-lg
                                 text-white
                             "
 						>
@@ -148,8 +147,7 @@ export function CommentCard({
 						border-white/10
 						bg-white/5
 						p-4
-						text-lg
-						leading-8
+						text-base leading-7 sm:text-lg sm:leading-8
 						text-white
 						outline-none
 						transition
@@ -161,8 +159,7 @@ export function CommentCard({
 					className="
 						mt-6
 						whitespace-pre-wrap
-						text-lg
-						leading-8
+						text-base leading-7 sm:text-lg sm:leading-8
 						text-neutral-300
 					"
 				>

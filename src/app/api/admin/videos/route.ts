@@ -1,48 +1,50 @@
 import { NextResponse } from "next/server";
-
+import { z } from "zod";
 import { requireApiKey } from "@/lib/auth/require-api-key";
+import { BadRequest } from "@/lib/errors/BadRequest";
 import { handleApiError } from "@/lib/errors/error-handler";
-import { adminVideoSchema } from "@/validations";
-import { video } from "@/database/schemas/video";
-import { db } from "@/database/db";
+import { readJson } from "@/lib/read-json";
+import { createAdminVideo, listAdminVideos } from "@/services/videos";
+import { adminVideoListSchema, adminVideoSchema } from "@/validations";
 
-export async function POST(request: Request) {
-    try {
-        await requireApiKey(request);
+// Lists every video for the CMS, unpublished ones included, newest first.
+export async function GET(request: Request) {
+  try {
+    await requireApiKey(request);
 
-        const body = await request.json();
+    const { searchParams } = new URL(request.url);
+    const parsed = adminVideoListSchema.safeParse({
+      limit: searchParams.get("limit") ?? undefined,
+      offset: searchParams.get("offset") ?? undefined,
+      q: searchParams.get("q") ?? undefined,
+    });
 
-        const parsed = adminVideoSchema.safeParse(body);
-
-        if (!parsed.success) {
-            return NextResponse.json(
-                {
-                    error: parsed.error.flatten(),
-                },
-                {
-                    status: 400,
-                }
-            );
-        }
-        await db?.insert(video).values({
-            youtubeId: parsed.data.youtubeId,
-            title: parsed.data.title,
-            thumbnailUrl: parsed.data.thumbnailUrl,
-            description: parsed.data.description,
-            collectionId: parsed.data.collectionId,
-            publishedAt: parsed.data.publishedAt,
-        });
-        
-        return NextResponse.json(
-            {
-                message: `Created video ${parsed.data.title} successfully.`,
-                data: parsed.data,
-            },
-            {
-                status: 201,
-            }
-        );
-    } catch (error) {
-        return handleApiError(error);
+    if (!parsed.success) {
+      throw new BadRequest("Invalid query parameters");
     }
+
+    return NextResponse.json(await listAdminVideos(parsed.data));
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+// Creates a video and returns it in the admin item shape.
+export async function POST(request: Request) {
+  try {
+    await requireApiKey(request);
+
+    const parsed = adminVideoSchema.safeParse(await readJson(request));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: z.flattenError(parsed.error) },
+        { status: 400 },
+      );
+    }
+
+    const created = await createAdminVideo(parsed.data);
+    return NextResponse.json(created, { status: 201 });
+  } catch (error) {
+    return handleApiError(error);
+  }
 }

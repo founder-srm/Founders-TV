@@ -1,49 +1,32 @@
-"use client"; // This must be the first line of code
+import { Suspense } from "react";
 
 import { HeroSection } from "@/components/hero/hero-section";
 import { Navbar } from "@/components/layout/navbar";
-import { VideoGrid } from "@/components/video/video-grid";
-import axios from "axios";
-import { Video } from "@/components/video/video-grid";
-import { useEffect, useState } from "react";
-import { Collection } from "@/services/collections";
+import { VideoGrid, VideoGridSkeleton } from "@/components/video/video-grid";
+import { getLatestVideos } from "@/services/videos";
 
-async function fetchVideos() {
-	try {
-		const response = await axios.get(
-			process.env.NEXT_PUBLIC_APP_URL + "/api/videos/",
-		);
-		return response.data as Video[];
-	} catch (e) {
-		console.error("Error ", e);
-		return null;
-	}
-}
-export async function fetchCollections() {
-	try {
-		const response = await axios.get("/api/collections/");
-		return response.data as Collection[];
-	} catch (e) {
-		console.error("Error ", e);
-		return [];
-	}
+// Always render with fresh data instead of a build-time snapshot.
+export const dynamic = "force-dynamic";
+
+const GRID_TITLE = "Watch More";
+
+async function LatestVideos() {
+	const videos = await getLatestVideos();
+	return <VideoGrid title={GRID_TITLE} videos={videos} />;
 }
 
-const Home = () => {
-	const [collections, setCollections] = useState<Collection[]>([]);
-	const [videos, setVideos] = useState<Video[]>([]);
-
-	useEffect(() => {
-		fetchCollections().then(setCollections);
-		fetchVideos().then((result) => setVideos(result ?? []));
-	}, []);
-
+export default function Home() {
 	return (
-		<main className="flex min-h-screen flex-col items-center pt-18 p-8">
-			<Navbar collections={collections} />
+		<main className="flex min-h-screen flex-col pt-16 sm:pt-18">
+			<Navbar />
 			<HeroSection />
-			<VideoGrid title="Watch More" videos={videos} />
+
+			<div className="w-full px-4 sm:px-8 lg:px-14">
+				{/* The hero and heading render at once; the grid streams in behind a skeleton. */}
+				<Suspense fallback={<VideoGridSkeleton title={GRID_TITLE} />}>
+					<LatestVideos />
+				</Suspense>
+			</div>
 		</main>
 	);
-};
-export default Home;
+}

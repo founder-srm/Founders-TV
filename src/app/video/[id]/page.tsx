@@ -7,7 +7,6 @@ import { VideoHeader } from "@/components/watch/video-header";
 import { VideoPlayer } from "@/components/watch/video-player";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { getCollections } from "@/services/collections";
 
 interface WatchProps {
 	params: Promise<{ id: string }>;
@@ -18,7 +17,6 @@ interface VideoResponse {
 	youtubeId: string;
 	title: string;
 	description: string | null;
-	thumbnailUrl: string | null;
 	publishedAt: string | Date | null;
 	createdAt: string | Date;
 	viewCount: number;
@@ -59,11 +57,10 @@ export default async function Watch({ params }: WatchProps) {
 		month: "long",
 		year: "numeric",
 	});
-	const collections = await getCollections();
 
 	return (
-		<main className="flex min-h-screen flex-col items-center pt-18 p-8">
-			<Navbar collections={collections}/>
+		<main className="flex min-h-screen w-full flex-col items-center px-4 pt-16 pb-16 sm:px-8 sm:pt-18">
+			<Navbar />
 
 			<VideoPlayer youtubeId={video.youtubeId} title={video.title} />
 

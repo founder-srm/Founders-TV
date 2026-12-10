@@ -12,19 +12,18 @@ export function ProfileCard({ name, email }: ProfileCardProps) {
 	return (
 		<section
 			className="
-                rounded-[32px]
+                rounded-3xl sm:rounded-[32px]
                 border
                 border-white/10
                 bg-white/[0.035]
-                p-12
+                p-6 sm:p-12
                 backdrop-blur-xl
             "
 		>
 			<div className="flex flex-col items-center">
 				<Avatar
 					className="
-                        h-28
-                        w-28
+                        size-20 sm:size-28
                         border
                         border-white/10
                         bg-white/5
@@ -33,7 +32,7 @@ export function ProfileCard({ name, email }: ProfileCardProps) {
 					<AvatarFallback
 						className="
                             bg-transparent
-                            text-5xl
+                            text-3xl sm:text-5xl
                             font-bold
                             text-white
                         "
@@ -44,8 +43,7 @@ export function ProfileCard({ name, email }: ProfileCardProps) {
 
 				<h1
 					className="
-                        mt-8
-                        text-4xl
+                        mt-6 text-center text-2xl break-words sm:mt-8 sm:text-4xl
                         font-bold
                         text-white
                     "
@@ -55,8 +53,7 @@ export function ProfileCard({ name, email }: ProfileCardProps) {
 
 				<p
 					className="
-                        mt-3
-                        text-lg
+                        mt-3 text-center text-base break-all sm:text-lg
                         text-neutral-400
                     "
 				>

@@ -29,13 +29,11 @@ export function CollectionMetadata({
 	return (
 		<section
 			className="
-                -mt-12
+                -mt-6 sm:-mt-12
                 relative
                 z-20
                 grid
-                gap-5
-                md:grid-cols-2
-                xl:grid-cols-5
+                grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-5
             "
 		>
 			<MetadataCard
@@ -83,11 +81,11 @@ function MetadataCard({ icon, title, value }: MetadataCardProps) {
 	return (
 		<div
 			className="
-                rounded-[28px]
+                rounded-2xl sm:rounded-[28px]
                 border
                 border-white/10
                 bg-black/70
-                p-6
+                p-4 sm:p-6
                 backdrop-blur-2xl
                 transition-all
                 duration-300
@@ -95,12 +93,11 @@ function MetadataCard({ icon, title, value }: MetadataCardProps) {
                 hover:bg-black/80
             "
 		>
-			<div className="mb-6">
+			<div className="mb-4 sm:mb-6">
 				<div
 					className="
                         flex
-                        h-12
-                        w-12
+                        size-10 sm:size-12
                         items-center
                         justify-center
                         rounded-full
@@ -116,7 +113,7 @@ function MetadataCard({ icon, title, value }: MetadataCardProps) {
 
 			<div
 				className="
-                    text-sm
+                    text-xs sm:text-sm
                     uppercase
                     tracking-widest
                     text-neutral-500
@@ -128,9 +125,9 @@ function MetadataCard({ icon, title, value }: MetadataCardProps) {
 			<div
 				className="
                     mt-2
-                    text-xl
+                    text-base sm:text-xl
                     font-semibold
-                    text-white
+                    break-words text-white
                 "
 			>
 				{value}

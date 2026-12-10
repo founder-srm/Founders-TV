@@ -98,11 +98,11 @@ export function VideoHeader({
 	}
 
 	return (
-		<section className="space-y-6 py-8 w-full">
+		<section className="w-full space-y-6 py-6 sm:py-8">
 			{/* Title */}
 
 			<div className="space-y-4">
-				<h1 className="text-3xl font-bold tracking-tight text-white">
+				<h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
 					{title}
 				</h1>
 

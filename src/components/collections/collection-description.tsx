@@ -29,18 +29,18 @@ export function CollectionDescription({
 	return (
 		<section
 			className="
-                rounded-[32px]
+                rounded-3xl sm:rounded-[32px]
                 border
                 border-white/10
                 bg-white/[0.035]
-                p-8
+                p-5 sm:p-8
                 backdrop-blur-xl
             "
 		>
 			<div
 				className="
                     grid
-                    gap-10
+                    gap-8 sm:gap-10
                     lg:grid-cols-[2fr_1fr]
                 "
 			>
@@ -50,8 +50,7 @@ export function CollectionDescription({
 					<p
 						className="
                             whitespace-pre-wrap
-                            text-lg
-                            leading-9
+                            text-base leading-7 sm:text-lg sm:leading-9
                             text-neutral-300
                         "
 					>

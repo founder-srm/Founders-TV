@@ -30,18 +30,18 @@ export function VideoDescription({
 	return (
 		<section
 			className="
-                rounded-[30px]
+                rounded-3xl sm:rounded-[30px]
                 border
                 border-white/10
                 bg-white/[0.035]
-                p-8
+                p-5 sm:p-8
                 backdrop-blur-xl
 				w-full
             "
 		>
 			{/* Metadata */}
 
-			<div className="mb-8 flex flex-wrap gap-3">
+			<div className="mb-6 flex flex-wrap sm:mb-8 gap-3">
 				<MetadataChip
 					icon={<CalendarDays size={16} />}
 					text={eventDate}
@@ -60,8 +60,7 @@ export function VideoDescription({
 			<div
 				className="
                     whitespace-pre-wrap
-                    text-lg
-                    leading-9
+                    text-base leading-7 sm:text-lg sm:leading-9
                     text-neutral-300
                 "
 			>

@@ -35,16 +35,39 @@ Sessions are Neon Auth cookies. `requireAuth` also creates the app `user` row on
 
 Set `CMS_API_KEY` in the environment; if unset, these endpoints reject every request (401). Call them from the CMS backend so the key never reaches browser code.
 
-| Method | Path | Body |
-| --- | --- | --- |
-| POST | `/api/admin/videos` | `{ youtubeId, title, description?, thumbnailUrl?, collectionId?, publishedAt? }` → 201 |
-| PATCH | `/api/admin/videos/[id]` | same schema as POST (all of `youtubeId`, `title` required) |
-| DELETE | `/api/admin/videos/[id]` | — |
-| POST | `/api/admin/collections` | `{ name, description?, thumbnail? }` → 201 |
-| PATCH | `/api/admin/collections/[id]` | same schema as POST |
-| DELETE | `/api/admin/collections/[id]` | — |
+| Method | Path | Body | Success |
+| --- | --- | --- | --- |
+| GET | `/api/admin/videos?limit=&offset=&q=` | — | 200 `{ items: AdminVideo[], total: number }` |
+| GET | `/api/admin/videos/[id]` | — | 200 `AdminVideo` |
+| POST | `/api/admin/videos` | `{ youtubeId, title, description?, collectionId?, publishedAt?, isPublished? }` | 201 `AdminVideo` |
+| PATCH | `/api/admin/videos/[id]` | any non-empty subset of the POST fields | 200 `AdminVideo` |
+| DELETE | `/api/admin/videos/[id]` | — | 200 `{ ok: true }` |
+| POST | `/api/admin/collections` | `{ name, description?, thumbnail? }` | 201 `{ message, data }` |
+| PATCH | `/api/admin/collections/[id]` | same schema as POST | 200 `{ message }` |
+| DELETE | `/api/admin/collections/[id]` | — | 200 `{ message }` |
 
-Known gaps: the collection table also has `event_type, date, venue, participants, detailInfo, organizer, edition, theme`, but `adminCollectionSchema` does not accept them. Video `isPublished` is not settable either.
+`AdminVideo` is `{ id, youtubeId, title, description, publishedAt, isPublished, collectionId, collectionName, viewCount, likeCount, commentCount, createdAt }`. Dates are ISO strings, and `publishedAt`, `collectionId` and `collectionName` can be `null`.
+
+**Listing:** every video, unpublished included, newest first. `limit` is 1–100 (default 12), `offset` ≥ 0, and `q` is an optional case-insensitive substring match on the title. `total` counts all matches, ignoring `limit` and `offset`.
+
+**Video fields:** `youtubeId` and `title` must be non-empty. `description` defaults to `""` on POST, and `""` clears it on PATCH. `collectionId` is a uuid, or `null` to detach the video from its collection. `publishedAt` is any date string `new Date()` accepts. `isPublished` defaults to `true` on POST, and `false` hides the video from every public page and endpoint. PATCH changes only the fields it receives. Unknown fields are ignored.
+
+**Video errors:**
+
+| Status | Body | When |
+| --- | --- | --- |
+| 400 | `{ error: { formErrors: string[], fieldErrors: { [field]: string[] } } }` | POST/PATCH body fails validation (an empty PATCH gives `formErrors: ["No fields to update"]`) |
+| 400 | `{ error: "Bad Request" }` | malformed JSON, `[id]` not a uuid, invalid `limit`/`offset`/`q`, or `collectionId` names no collection |
+| 401 | `{ error: "Unauthorized" }` | missing or wrong key, or `CMS_API_KEY` unset |
+| 404 | `{ error: "Not Found" }` | GET/PATCH/DELETE with an id that does not exist |
+| 409 | `{ error: "Video already exists" }` | POST, or a PATCH of `youtubeId`, with a `youtubeId` another video has |
+| 500 | `{ error: "Internal Server Error" }` | anything else |
+
+**Freshness:** the public pages are `force-dynamic` and the watch page fetches with `cache: "no-store"`, so admin writes show up on the next request. No revalidation is needed.
+
+Known gaps: the collection table also has `event_type, date, venue, participants, detailInfo, organizer, edition, theme`, but `adminCollectionSchema` does not accept them. The collection admin endpoints still use the old behaviour: PATCH needs every field and returns 200 for an unknown id, and a failed PATCH or DELETE returns 400 `{ error: "Bad Request" }`.
+
+Video thumbnails are not stored: the site loads them from YouTube (`https://i.ytimg.com/vi/<youtubeId>/hqdefault.jpg`). A `thumbnailUrl` field in a request body is ignored.
 
 ## Auth handler
 
@@ -52,7 +75,7 @@ Known gaps: the collection table also has `event_type, date, venue, participants
 
 ## Errors
 
-`{ error: string }` with 400 (bad request), 401, 403, 404, 500.
+`{ error: string }` with 400 (bad request), 401, 403, 404, 409 (conflict), 500. Admin video validation errors are the exception: see the CMS section.
 
 ## CORS
 

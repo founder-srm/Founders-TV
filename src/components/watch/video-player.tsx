@@ -14,7 +14,7 @@ export function VideoPlayer({ youtubeId, title, className }: VideoPlayerProps) {
 			<div
 				className="
                     overflow-hidden
-                    rounded-[32px]
+                    rounded-2xl sm:rounded-[32px]
                     border
                     border-white/10
                     bg-neutral-950

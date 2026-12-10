@@ -38,18 +38,18 @@ export function CommentInput({ user, onSubmit }: CommentInputProps) {
 	return (
 		<div
 			className="
-                rounded-[28px]
+                rounded-2xl sm:rounded-[28px]
                 border
                 border-white/10
                 bg-white/[0.04]
-                p-6
+                p-4 sm:p-6
                 my-6
                 backdrop-blur-xl
                 w-full
             "
 		>
-			<div className="flex items-start gap-5">
-				<Avatar className="h-12 w-12">
+			<div className="flex items-start gap-3 sm:gap-5">
+				<Avatar className="size-10 sm:size-12">
 					<AvatarImage src={user.image ?? undefined} />
 
 					<AvatarFallback>{user.name[0]}</AvatarFallback>
@@ -67,8 +67,7 @@ export function CommentInput({ user, onSubmit }: CommentInputProps) {
                             resize-none
                             border-none
                             bg-transparent
-                            text-lg
-                            leading-8
+                            text-base leading-7 sm:text-lg sm:leading-8
                             text-white
                             outline-none
                             placeholder:text-neutral-500
@@ -89,9 +88,7 @@ export function CommentInput({ user, onSubmit }: CommentInputProps) {
 							onClick={handleSubmit}
 							disabled={loading || comment.trim().length === 0}
 							className="
-                                h-12
-                                rounded-full
-                                px-6
+                                h-10 rounded-full px-4 sm:h-12 sm:px-6
                                 text-base
                                 bg-white
                             "

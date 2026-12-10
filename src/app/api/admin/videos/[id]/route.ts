@@ -1,49 +1,81 @@
 import { NextResponse } from "next/server";
-import { UnauthorizedError } from "@/lib/errors/UnauthorizedError";
+import { z } from "zod";
 import { requireApiKey } from "@/lib/auth/require-api-key";
-import { adminVideoSchema } from "@/validations";
-import { video } from "@/database/schemas/video";
-import { db } from "@/database/db";
-import {eq} from "drizzle-orm";
+import { BadRequest } from "@/lib/errors/BadRequest";
 import { handleApiError } from "@/lib/errors/error-handler";
-import {BadRequest} from "@/lib/errors/BadRequest"
+import { NotFoundError } from "@/lib/errors/NotFoundError";
+import { readJson } from "@/lib/read-json";
+import {
+  deleteAdminVideo,
+  getAdminVideoById,
+  updateAdminVideo,
+} from "@/services/videos";
+import { adminVideoUpdateSchema, videoIdSchema } from "@/validations";
 
-export async function PATCH(request: Request,{ params }: { params: Promise<{ id: string }> }) {
+type RouteParams = { params: Promise<{ id: string }> };
+
+// A malformed id would otherwise reach Postgres and fail as a 500.
+async function parseId(params: RouteParams["params"]) {
   const { id } = await params;
-
-  try {
-    await requireApiKey(request);
-    const parsed = adminVideoSchema.safeParse(await request.json());
-    if (!parsed.success) {
-      return handleApiError(new BadRequest("Invalid video data"));
-    }
-    await db?.update(video).set(parsed.data).where(eq(video.id, id));
-  } 
-  catch (error) {
-    if (error instanceof UnauthorizedError) return handleApiError(error);
-    return handleApiError(new Error("Failed to update video"));
+  if (!videoIdSchema.safeParse(id).success) {
+    throw new BadRequest("Invalid video id");
   }
-
-  return NextResponse.json({
-    message: `Updated video ${id}`,
-  });
+  return id;
 }
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> },
-) {
-  const { id } = await params;
+// Single video for the CMS, unpublished included. 404 if it does not exist.
+export async function GET(request: Request, { params }: RouteParams) {
   try {
     await requireApiKey(request);
-    await db?.delete(video).where(eq(video.id, id));
-  } 
-  catch (error) {
-    if (error instanceof UnauthorizedError) return handleApiError(error);
-    return handleApiError(new Error("Failed to delete video"));
-  }
+    const id = await parseId(params);
 
-  return NextResponse.json({
-    message: `Deleted video ${id}`,
-  });
+    const item = await getAdminVideoById(id);
+    if (!item) {
+      throw new NotFoundError();
+    }
+
+    return NextResponse.json(item);
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+// Partial update: only the fields sent are changed.
+export async function PATCH(request: Request, { params }: RouteParams) {
+  try {
+    await requireApiKey(request);
+    const id = await parseId(params);
+
+    const parsed = adminVideoUpdateSchema.safeParse(await readJson(request));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: z.flattenError(parsed.error) },
+        { status: 400 },
+      );
+    }
+
+    const updated = await updateAdminVideo(id, parsed.data);
+    if (!updated) {
+      throw new NotFoundError();
+    }
+
+    return NextResponse.json(updated);
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function DELETE(request: Request, { params }: RouteParams) {
+  try {
+    await requireApiKey(request);
+    const id = await parseId(params);
+
+    if (!(await deleteAdminVideo(id))) {
+      throw new NotFoundError();
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    return handleApiError(error);
+  }
 }

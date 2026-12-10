@@ -4,13 +4,11 @@ import { ProfileCard } from "@/components/profile/profile-card";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth/server";
-import { getCollections } from "@/services/collections";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
 	const user = await getCurrentUser();
-	const collections = await getCollections();
 	if (!user) {
 		redirect("/auth/sign-in");
 	}
@@ -32,15 +30,15 @@ export default async function ProfilePage() {
                 flex-col
                 justify-center
                 gap-8
-                px-6
+                px-4 pt-24 pb-16 sm:px-6
 				"
 			>
-				<Navbar collections={collections}/>
+				<Navbar />
 				<div className="text-center">
 					<h1
 						className="
                         mt-10
-                        text-4xl
+                        text-3xl sm:text-4xl
                         font-bold
                         text-white
                     "

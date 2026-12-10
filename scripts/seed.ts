@@ -33,7 +33,6 @@ async function main() {
       youtubeId: "dQw4w9WgXcQ",
       title: "Welcome to Founders TV",
       description: "A short welcome video for the club.",
-      thumbnailUrl: "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
       collectionId: sampleCollectionId,
       createdById: adminUserId,
       isPublished: true,

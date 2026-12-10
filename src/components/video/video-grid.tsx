@@ -1,65 +1,72 @@
-import React, { useEffect, useState } from "react";
-import { VideoCard } from "./video-card";
+import { VideoCard, type VideoCardProps, VideoCardSkeleton } from "./video-card";
 
-export interface Video {
-	id: string;
-	youtubeId: string;
-	title: string;
-	description: string;
-	thumbnailUrl: string;
-	publishedAt: string | null;
-	createdAt: string | null;
-	viewCount: number;
-	likeCount: number;
-	commentCount: number;
-	collectionId: string | null;
-	collectionName: string | null;
-}
+const gridClassName =
+	"grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
 interface VideoGridProps {
 	title: string;
-	// accept either a resolved array or a Promise that resolves to the array
-	videos: Video[] | null | Promise<Video[] | null>;
+	videos: VideoCardProps[];
+}
+
+function VideoGridShell({
+	title,
+	children,
+}: {
+	title: string;
+	children: React.ReactNode;
+}) {
+	return (
+		<section className="w-full pb-24">
+			<h2 className="mb-6 text-2xl font-semibold text-white sm:mb-10 sm:text-3xl">
+				{title}
+			</h2>
+			{children}
+		</section>
+	);
 }
 
 export function VideoGrid({ title, videos }: VideoGridProps) {
-	const [resolved, setResolved] = useState<Video[] | null>(
-		Array.isArray(videos) ? (videos as Video[]) : null,
-	);
-
-	useEffect(() => {
-		let mounted = true;
-
-		if (Array.isArray(videos)) {
-			setResolved(videos as Video[]);
-			return;
-		}
-
-		if (
-			videos &&
-			typeof (videos as Promise<Video[] | null>).then === "function"
-		) {
-			(videos as Promise<Video[] | null>).then((v) => {
-				if (mounted) setResolved(v);
-			});
-		} else {
-			setResolved(null);
-		}
-
-		return () => {
-			mounted = false;
-		};
-	}, [videos]);
-
 	return (
-		<section className="bg-background pl-0 pr-0 pb-24">
-			<h2 className="mb-10 text-3xl font-semibold text-white">{title}</h2>
+		<VideoGridShell title={title}>
+			{videos.length === 0 ? (
+				<p className="text-neutral-400">No videos yet. Check back soon.</p>
+			) : (
+				<div className={gridClassName}>
+					{videos.map((video) => (
+						<VideoCard
+							key={video.id}
+							id={video.id}
+							youtubeId={video.youtubeId}
+							title={video.title}
+							viewCount={video.viewCount}
+						/>
+					))}
+				</div>
+			)}
+		</VideoGridShell>
+	);
+}
 
-			<div className="grid bg-background grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-4">
-				{resolved?.map((video: Video) => (
-					<VideoCard key={video.id} {...video} />
-				))}
+export function VideoGridSkeleton({
+	title,
+	count = 8,
+}: {
+	title: string;
+	count?: number;
+}) {
+	return (
+		<VideoGridShell title={title}>
+			<div
+				className={gridClassName}
+				aria-busy="true"
+			>
+				<span className="sr-only">Loading videos…</span>
+				{Array.from({ length: count }, (_, i) => `video-skeleton-${i}`).map(
+					(key) => (
+						<VideoCardSkeleton key={key} />
+					),
+				)}
 			</div>
-		</section>
+		</VideoGridShell>
 	);
 }

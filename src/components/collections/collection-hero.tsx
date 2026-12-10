@@ -22,24 +22,27 @@ export function CollectionHero({
 	return (
 		<section
 			className="
-				my-10
+				my-6 sm:my-10
                 relative
-                h-130
+                h-96 sm:h-130
                 overflow-hidden
-                rounded-[36px]
+                rounded-3xl sm:rounded-[36px]
                 border
                 border-white/10
             "
 		>
 			{/* Background Image */}
 
-			<Image
-				src={heroImage}
-				alt={title}
-				fill
-				priority
-				className="object-cover"
-			/>
+			{heroImage && (
+				<Image
+					src={heroImage}
+					alt={title}
+					fill
+					priority
+					sizes="(min-width: 1280px) 1280px, 100vw"
+					className="object-cover"
+				/>
+			)}
 
 			{/* Dark Overlay */}
 
@@ -91,11 +94,11 @@ export function CollectionHero({
                     items-end
                 "
 			>
-				<div className="space-y-6 p-12">
+				<div className="space-y-6 p-6 sm:p-12">
 					<div>
 						<p
 							className="
-                                text-xl
+                                text-sm sm:text-xl
                                 text-neutral-300
                             "
 						>
@@ -105,7 +108,7 @@ export function CollectionHero({
 						<h1
 							className="
                                 mt-2
-                                text-5xl
+                                text-3xl sm:text-5xl
                                 font-bold
                                 tracking-tight
                                 text-white
@@ -116,8 +119,7 @@ export function CollectionHero({
 
 						<p
 							className="
-                                mt-3
-                                text-xl
+                                mt-3 line-clamp-3 text-base sm:text-xl
                                 text-neutral-300
                             "
 						>
@@ -127,13 +129,13 @@ export function CollectionHero({
 
 					<div className="flex gap-4">
 						<QuickStat
-							value={totalVideos.toString()}
-							label="Videos"
+							value={totalVideos.toLocaleString()}
+							label={totalVideos === 1 ? "Video" : "Videos"}
 						/>
 
 						<QuickStat
-							value={`${(totalViews / 1000).toFixed(1)}K`}
-							label="Views"
+							value={compactNumber.format(totalViews)}
+							label={totalViews === 1 ? "View" : "Views"}
 						/>
 					</div>
 				</div>
@@ -141,6 +143,12 @@ export function CollectionHero({
 		</section>
 	);
 }
+
+// 950 → "950", 1200 → "1.2K", 3400000 → "3.4M"
+const compactNumber = new Intl.NumberFormat("en", {
+	notation: "compact",
+	maximumFractionDigits: 1,
+});
 
 interface QuickStatProps {
 	value: string;
@@ -162,7 +170,7 @@ function QuickStat({ value, label }: QuickStatProps) {
 		>
 			<div
 				className="
-                    text-2xl
+                    text-xl sm:text-2xl
                     font-bold
                     text-white
                 "

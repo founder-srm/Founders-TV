@@ -19,7 +19,7 @@ export default function SignInForm() {
                 items-center
                 justify-center
                 bg-background
-                px-6
+                px-4 sm:px-6
             "
 		>
 			<form
@@ -27,11 +27,11 @@ export default function SignInForm() {
 				className="
                     w-full
                     max-w-md
-                    rounded-[32px]
+                    rounded-3xl sm:rounded-[32px]
                     border
                     border-white/10
                     bg-white/[0.035]
-                    p-10
+                    p-6 sm:p-10
                     backdrop-blur-xl
                 "
 			>

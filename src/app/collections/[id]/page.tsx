@@ -6,10 +6,8 @@ import { Navbar } from "@/components/layout/navbar";
 import {
 	getCollectionById,
 	getCollectionVideos,
-	getCollections,
 } from "@/services/collections";
 import { notFound } from "next/navigation";
-import type { Video } from "@/services/videos";
 
 interface CollectionPageProps {
 	params: Promise<{ id: string }>;
@@ -19,34 +17,54 @@ export const dynamic = "force-dynamic";
 export default async function CollectionPage({ params }: CollectionPageProps) {
 	const { id } = await params;
 
-	const collectionData = await getCollectionById(id);
+	// Both queries only need the id, so run them in parallel.
+	const [collectionData, collectionVideos] = await Promise.all([
+		getCollectionById(id),
+		getCollectionVideos(id),
+	]);
 
 	if (!collectionData) {
 		notFound();
 	}
-	const collections = await getCollections();
-	const collectionVideos = await getCollectionVideos(id) as Video[];
+
+	// Totals across the collection's published videos.
+	const totals = collectionVideos.reduce(
+		(sum, video) => ({
+			views: sum.views + video.viewCount,
+			likes: sum.likes + video.likeCount,
+			comments: sum.comments + video.commentCount,
+		}),
+		{ views: 0, likes: 0, comments: 0 },
+	);
+
+	const eventDate = collectionData.date
+		? collectionData.date.toLocaleDateString("en-IN", {
+				day: "numeric",
+				month: "long",
+				year: "numeric",
+			})
+		: "";
 
 	return (
-		<main className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-6 py-10">
-			<Navbar collections={collections} />
+		<main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:gap-12 sm:px-6">
+			<Navbar />
 			<CollectionHero
 				title={collectionData.name}
 				subtitle={collectionData.description}
 				heroImage={collectionData.thumbnail ?? ""}
-				totalVideos={0}
-				totalViews={0}
+				totalVideos={collectionVideos.length}
+				totalViews={totals.views}
 			/>
 
 			<CollectionMetadata
 				eventType={collectionData.event_type ?? ""}
-				eventDate={collectionData.date?.toDateString() ?? ""}
+				eventDate={eventDate}
 				venue={collectionData.venue ?? ""}
 				participants={collectionData.participants ?? 0}
-				totalVideos={0}
-				totalViews={0}
-				totalLikes={0}
-				totalComments={0}
+				totalVideos={collectionVideos.length}
+				totalViews={totals.views}
+				totalLikes={totals.likes}
+				totalComments={totals.comments}
 			/>
 
 			<CollectionDescription

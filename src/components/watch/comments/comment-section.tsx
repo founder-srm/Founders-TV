@@ -192,12 +192,12 @@ export function CommentsSection({
 			) : (
 				<div
 					className="
-                        rounded-[28px]
+                        rounded-2xl sm:rounded-[28px]
                         border
                         border-dashed
                         border-white/10
                         bg-white/[0.03]
-                        p-10
+                        p-6 sm:p-10
                         text-center
                     "
 				>
@@ -212,11 +212,11 @@ export function CommentsSection({
 			{isLoading ? (
 				<div
 					className="
-                        rounded-[28px]
+                        rounded-2xl sm:rounded-[28px]
                         border
                         border-white/10
                         bg-white/[0.03]
-                        py-20
+                        px-6 py-12 sm:py-20
                         text-center
                     "
 				>
@@ -225,11 +225,11 @@ export function CommentsSection({
 			) : comments.length === 0 ? (
 				<div
 					className="
-                        rounded-[28px]
+                        rounded-2xl sm:rounded-[28px]
                         border
                         border-white/10
                         bg-white/[0.03]
-                        py-20
+                        px-6 py-12 sm:py-20
                         text-center
                     "
 				>
