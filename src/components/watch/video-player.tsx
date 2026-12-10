@@ -1,49 +1,37 @@
-"use client";
+import { ViewTransition } from "react";
 
-import clsx from "clsx";
+import { cn } from "@/lib/utils";
 
 interface VideoPlayerProps {
-	youtubeId: string;
-	title: string;
-	className?: string;
+  videoId: string;
+  youtubeId: string;
+  title: string;
+  className?: string;
 }
 
-export function VideoPlayer({ youtubeId, title, className }: VideoPlayerProps) {
-	return (
-		<section className={clsx("w-full", className)}>
-			<div
-				className="
-                    overflow-hidden
-                    rounded-2xl sm:rounded-[32px]
-                    border
-                    border-white/10
-                    bg-neutral-950
-                    shadow-[0_20px_80px_rgba(0,0,0,0.45)]
-                "
-			>
-				<div className="aspect-video w-full">
-					<iframe
-						src={`https://www.youtube.com/embed/${youtubeId}?rel=0&modestbranding=1`}
-						title={title}
-						allow="
-                            accelerometer;
-                            autoplay;
-                            clipboard-write;
-                            encrypted-media;
-                            gyroscope;
-                            picture-in-picture;
-                            web-share
-                        "
-						allowFullScreen
-						loading="lazy"
-						className="
-                            h-full
-                            w-full
-                            border-0
-                        "
-					/>
-				</div>
-			</div>
-		</section>
-	);
+export function VideoPlayer({
+  videoId,
+  youtubeId,
+  title,
+  className,
+}: VideoPlayerProps) {
+  return (
+    // Same name as the film's card thumbnail, so the card morphs into the player.
+    <ViewTransition name={`video-${videoId}`}>
+      <div
+        className={cn(
+          "aspect-video w-full overflow-hidden rounded-md bg-muted",
+          className,
+        )}
+      >
+        <iframe
+          src={`https://www.youtube.com/embed/${youtubeId}?rel=0&modestbranding=1`}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          className="size-full border-0"
+        />
+      </div>
+    </ViewTransition>
+  );
 }

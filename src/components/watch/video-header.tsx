@@ -1,255 +1,206 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import axios from "axios";
-import {
-	Calendar,
-	Eye,
-	Heart,
-	MessageCircle,
-	Share2,
-	MoreHorizontal,
-	Trophy,
-} from "lucide-react";
+import { Check, Heart, Share2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Fragment, useEffect, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
 interface VideoHeaderProps {
-	title: string;
-	collection: string;
-
-	views: number;
-	likes: number;
-	videoId: string;
-	isSignedIn: boolean;
-	comments: number;
-
-	uploadedAt: string;
+  title: string;
+  collectionId: string | null;
+  collectionName: string | null;
+  views: number;
+  likes: number;
+  comments: number;
+  videoId: string;
+  isSignedIn: boolean;
+  uploadedAt: string;
+  location?: string;
+  /** The film's description, shown under the title. */
+  children?: React.ReactNode;
 }
 
 export function VideoHeader({
-	title,
-	collection,
-	views,
-	likes,
-	videoId,
-	isSignedIn,
-	comments,
-	uploadedAt,
+  title,
+  collectionId,
+  collectionName,
+  views,
+  likes,
+  comments,
+  videoId,
+  isSignedIn,
+  uploadedAt,
+  location,
+  children,
 }: VideoHeaderProps) {
-	const router = useRouter();
-	const [liked, setLiked] = useState(false);
-	const [likeCount, setLikeCount] = useState(likes);
-	const [pending, setPending] = useState(false);
+  const router = useRouter();
+  const [liked, setLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(likes);
+  const [pending, setPending] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-	// Ask the API whether the signed-in user has already liked this video.
-	useEffect(() => {
-		if (!isSignedIn) {
-			setLiked(false);
-			return;
-		}
+  // Ask the API whether the signed-in user has already liked this video.
+  useEffect(() => {
+    if (!isSignedIn) {
+      setLiked(false);
+      return;
+    }
 
-		let cancelled = false;
+    let cancelled = false;
 
-		axios
-			.get<{ liked: boolean }>(`/api/videos/${videoId}/like`)
-			.then((response) => {
-				if (!cancelled) setLiked(response.data.liked);
-			})
-			.catch((error) => {
-				console.error("Error fetching like status:", error);
-			});
+    axios
+      .get<{ liked: boolean }>(`/api/videos/${videoId}/like`)
+      .then((response) => {
+        if (!cancelled) setLiked(response.data.liked);
+      })
+      .catch((error) => {
+        console.error("Error fetching like status:", error);
+      });
 
-		return () => {
-			cancelled = true;
-		};
-	}, [videoId, isSignedIn]);
+    return () => {
+      cancelled = true;
+    };
+  }, [videoId, isSignedIn]);
 
-	async function toggleLike() {
-		if (!isSignedIn) {
-			router.push("/auth/sign-in");
-			return;
-		}
+  async function toggleLike() {
+    if (!isSignedIn) {
+      router.push("/auth/sign-in");
+      return;
+    }
 
-		if (pending) return;
+    if (pending) return;
 
-		const nextLiked = !liked;
+    const nextLiked = !liked;
 
-		// Optimistic update, rolled back if the request fails.
-		setPending(true);
-		setLiked(nextLiked);
-		setLikeCount((count) => count + (nextLiked ? 1 : -1));
+    // Optimistic update, rolled back if the request fails.
+    setPending(true);
+    setLiked(nextLiked);
+    setLikeCount((count) => count + (nextLiked ? 1 : -1));
 
-		try {
-			if (nextLiked) {
-				await axios.post(`/api/videos/${videoId}/like`);
-			} else {
-				await axios.delete(`/api/videos/${videoId}/like`);
-			}
-		} catch (error) {
-			console.error("Error updating like:", error);
-			setLiked(!nextLiked);
-			setLikeCount((count) => count + (nextLiked ? -1 : 1));
-		} finally {
-			setPending(false);
-		}
-	}
+    try {
+      if (nextLiked) {
+        await axios.post(`/api/videos/${videoId}/like`);
+      } else {
+        await axios.delete(`/api/videos/${videoId}/like`);
+      }
+    } catch (error) {
+      console.error("Error updating like:", error);
+      setLiked(!nextLiked);
+      setLikeCount((count) => count + (nextLiked ? -1 : 1));
+    } finally {
+      setPending(false);
+    }
+  }
 
-	return (
-		<section className="w-full space-y-6 py-6 sm:py-8">
-			{/* Title */}
+  // Use the native share sheet where there is one, otherwise copy the link.
+  async function share() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // The user closed the share sheet; nothing to do.
+    }
+  }
 
-			<div className="space-y-4">
-				<h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-					{title}
-				</h1>
+  const stats = [
+    { label: "Released", value: uploadedAt },
+    { label: "Views", value: views.toLocaleString("en-IN") },
+    { label: "Likes", value: likeCount.toLocaleString("en-IN") },
+    { label: "Comments", value: comments.toLocaleString("en-IN") },
+    { label: "Location", value: location },
+  ].filter((stat) => stat.value);
 
-				<Badge
-					className="
-                        rounded-full
-                        border
-                        border-yellow-400/30
-                        bg-yellow-500/10
-                        px-4
-                        py-2
-                        text-sm
-                        font-semibold
-                        tracking-wide
-                        text-yellow-300
-                    "
-				>
-					<Trophy className="mr-2 h-4 w-4" />
-					{collection}
-				</Badge>
-			</div>
+  return (
+    <section className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div className="flex flex-col gap-8 lg:col-span-8">
+        <div className="flex flex-col gap-4">
+          {collectionId && collectionName && (
+            <Link
+              href={`/collections/${collectionId}`}
+              className="w-fit rounded-sm text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {collectionName}
+            </Link>
+          )}
+          <h1 className="font-serif text-5xl leading-[0.95] tracking-tight text-balance sm:text-6xl">
+            {title}
+          </h1>
+        </div>
+        {children}
+      </div>
 
-			{/* Bottom Row */}
+      <aside className="flex flex-col gap-8 lg:col-span-4 lg:col-start-9">
+        <div className="flex flex-wrap gap-3">
+          <Button
+            size="xl"
+            variant={liked ? "default" : "outline"}
+            onClick={toggleLike}
+            disabled={pending}
+            aria-pressed={liked}
+          >
+            {/* Re-keyed on change so the heart pops each time it's toggled. */}
+            <Heart
+              key={liked ? "liked" : "unliked"}
+              data-icon="inline-start"
+              className={cn(
+                "animate-in duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:animate-none",
+                liked ? "fill-current zoom-in-50" : "zoom-in-90",
+              )}
+            />
+            {liked ? "Liked" : "Like"}
+          </Button>
+          <Button size="xl" variant="outline" onClick={share}>
+            {copied ? (
+              <Check
+                key="copied"
+                data-icon="inline-start"
+                className="animate-in zoom-in-50 duration-300 motion-reduce:animate-none"
+              />
+            ) : (
+              <Share2
+                key="share"
+                data-icon="inline-start"
+                className="animate-in fade-in duration-300 motion-reduce:animate-none"
+              />
+            )}
+            <span
+              key={copied ? "copied" : "share"}
+              className="animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none"
+            >
+              {copied ? "Link copied" : "Share"}
+            </span>
+          </Button>
+        </div>
 
-			<div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-				{/* Analytics */}
-
-				<div className="flex flex-wrap items-center gap-3">
-					<StatPill
-						icon={<Eye size={16} />}
-						value={views.toLocaleString()}
-						label="Views"
-					/>
-
-					<StatPill
-						icon={<Heart size={16} />}
-						value={likeCount.toLocaleString()}
-						label="Likes"
-					/>
-
-					<StatPill
-						icon={<MessageCircle size={16} />}
-						value={comments.toLocaleString()}
-						label="Comments"
-					/>
-
-					<StatPill
-						icon={<Calendar size={16} />}
-						value={uploadedAt}
-					/>
-				</div>
-
-				{/* Actions */}
-
-				<div className="flex items-center gap-3">
-					<GlassButton
-						onClick={toggleLike}
-						disabled={pending}
-						label={liked ? "Unlike video" : "Like video"}
-					>
-						<Heart
-							className={`h-5 w-5 ${
-								liked ? "fill-red-500 text-red-500" : ""
-							}`}
-						/>
-					</GlassButton>
-
-					<GlassButton>
-						<Share2 className="h-5 w-5" />
-					</GlassButton>
-
-					<GlassButton>
-						<MoreHorizontal className="h-5 w-5" />
-					</GlassButton>
-				</div>
-			</div>
-		</section>
-	);
-}
-
-interface StatPillProps {
-	icon: React.ReactNode;
-	value: string;
-	label?: string;
-}
-
-function StatPill({ icon, value, label }: StatPillProps) {
-	return (
-		<div
-			className="
-                flex
-                items-center
-                gap-2
-                rounded-full
-                border
-                border-white/10
-                bg-white/5
-                px-4
-                py-2
-                backdrop-blur-md
-            "
-		>
-			<span className="text-neutral-400">{icon}</span>
-
-			<span className="font-semibold text-white">{value}</span>
-
-			{label && <span className="text-neutral-400">{label}</span>}
-		</div>
-	);
-}
-
-interface GlassButtonProps {
-	children: React.ReactNode;
-	onClick?: () => void;
-	disabled?: boolean;
-	label?: string;
-}
-
-function GlassButton({
-	children,
-	onClick,
-	disabled,
-	label,
-}: GlassButtonProps) {
-	return (
-		<Button
-			onClick={onClick}
-			disabled={disabled}
-			aria-label={label}
-			size="icon"
-			variant="ghost"
-			className="
-                h-12
-                w-12
-                rounded-full
-                border
-                border-white/10
-                bg-white/5
-                text-white
-                backdrop-blur-md
-                transition-all
-                duration-300
-                hover:scale-105
-                hover:bg-white/10
-            "
-		>
-			{children}
-		</Button>
-	);
+        <dl className="flex flex-col">
+          {stats.map((stat, index) => (
+            <Fragment key={stat.label}>
+              {index > 0 && <Separator />}
+              <div className="flex items-baseline justify-between gap-6 py-3.5">
+                <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+                {/* Values that change (the like count) roll in when they update. */}
+                <dd
+                  key={stat.value}
+                  className="text-right text-sm animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none"
+                >
+                  {stat.value}
+                </dd>
+              </div>
+            </Fragment>
+          ))}
+        </dl>
+      </aside>
+    </section>
+  );
 }

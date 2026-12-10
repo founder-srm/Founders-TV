@@ -1,104 +1,68 @@
 "use client";
 
 import { useState } from "react";
-import { SendHorizontal } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 
 interface CommentInputProps {
-	user: {
-		name: string;
-		image?: string | null;
-	};
+  user: {
+    name: string;
+    image?: string | null;
+  };
 
-	onSubmit: (comment: string) => Promise<void>;
+  onSubmit: (comment: string) => Promise<unknown>;
 }
 
 const MAX_COMMENT_LENGTH = 100;
 
 export function CommentInput({ user, onSubmit }: CommentInputProps) {
-	const [comment, setComment] = useState("");
-	const [loading, setLoading] = useState(false);
+  const [comment, setComment] = useState("");
+  const [loading, setLoading] = useState(false);
 
-	async function handleSubmit() {
-		if (!comment.trim()) return;
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!comment.trim()) return;
 
-		try {
-			setLoading(true);
+    try {
+      setLoading(true);
+      await onSubmit(comment.trim());
+      setComment("");
+    } finally {
+      setLoading(false);
+    }
+  }
 
-			await onSubmit(comment.trim());
+  return (
+    <form onSubmit={handleSubmit} className="flex gap-4">
+      <Avatar size="lg">
+        <AvatarImage src={user.image ?? undefined} alt="" />
+        <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+      </Avatar>
 
-			setComment("");
-		} finally {
-			setLoading(false);
-		}
-	}
-
-	return (
-		<div
-			className="
-                rounded-2xl sm:rounded-[28px]
-                border
-                border-white/10
-                bg-white/[0.04]
-                p-4 sm:p-6
-                my-6
-                backdrop-blur-xl
-                w-full
-            "
-		>
-			<div className="flex items-start gap-3 sm:gap-5">
-				<Avatar className="size-10 sm:size-12">
-					<AvatarImage src={user.image ?? undefined} />
-
-					<AvatarFallback>{user.name[0]}</AvatarFallback>
-				</Avatar>
-
-				<div className="flex-1">
-					<textarea
-						value={comment}
-						onChange={(e) => setComment(e.target.value)}
-						placeholder="Share your thoughts about this event..."
-						maxLength={MAX_COMMENT_LENGTH}
-						rows={1}
-						className="
-                            w-full
-                            resize-none
-                            border-none
-                            bg-transparent
-                            text-base leading-7 sm:text-lg sm:leading-8
-                            text-white
-                            outline-none
-                            placeholder:text-neutral-500
-                        "
-					/>
-
-					<div className="mt-5 flex items-center justify-between">
-						<span
-							className="
-                                text-sm
-                                text-neutral-500
-                            "
-						>
-							{comment.length}/{MAX_COMMENT_LENGTH}
-						</span>
-
-						<Button
-							onClick={handleSubmit}
-							disabled={loading || comment.trim().length === 0}
-							className="
-                                h-10 rounded-full px-4 sm:h-12 sm:px-6
-                                text-base
-                                bg-white
-                            "
-						>
-							<SendHorizontal className="mr-2 h-4 w-4" />
-							Comment
-						</Button>
-					</div>
-				</div>
-			</div>
-		</div>
-	);
+      <div className="flex flex-1 flex-col gap-3">
+        <Textarea
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          placeholder="Add to the discussion"
+          maxLength={MAX_COMMENT_LENGTH}
+          aria-label="Your comment"
+        />
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-xs text-muted-foreground">
+            {comment.length}/{MAX_COMMENT_LENGTH}
+          </span>
+          <Button
+            type="submit"
+            disabled={loading || comment.trim().length === 0}
+          >
+            {loading && <Spinner data-icon="inline-start" />}
+            Post comment
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
 }

@@ -1,67 +1,68 @@
-import { Navbar } from "@/components/layout/navbar";
-import { LogoutButton } from "@/components/profile/logout-button";
-import { ProfileCard } from "@/components/profile/profile-card";
-import { getCurrentUser } from "@/lib/auth/current-user";
 import { redirect } from "next/navigation";
+
+import { Container } from "@/components/layout/container";
+import { Navbar } from "@/components/layout/navbar";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { LogoutButton } from "@/components/profile/logout-button";
+import {
+  DetailList,
+  ProfileHeader,
+  ProfileSection,
+} from "@/components/profile/profile-sections";
+import { Separator } from "@/components/ui/separator";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { auth } from "@/lib/auth/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
-	const user = await getCurrentUser();
-	if (!user) {
-		redirect("/auth/sign-in");
-	}
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/auth/sign-in");
+  }
 
-	async function logout() {
-		"use server";
-		await auth.signOut();
-		redirect("/");
-	}
+  async function logout() {
+    "use server";
+    await auth.signOut();
+    redirect("/");
+  }
 
-	return (
-		<>
-			<main
-				className="
-                mx-auto
-                flex
-                min-h-[80vh]
-                max-w-2xl
-                flex-col
-                justify-center
-                gap-8
-                px-4 pt-24 pb-16 sm:px-6
-				"
-			>
-				<Navbar />
-				<div className="text-center">
-					<h1
-						className="
-                        mt-10
-                        text-3xl sm:text-4xl
-                        font-bold
-                        text-white
-                    "
-					>
-						My Profile
-					</h1>
+  return (
+    <main className="flex min-h-svh flex-col gap-24 pt-36 sm:gap-32 sm:pt-44">
+      <Navbar />
 
-					<p
-						className="
-                        mt-4
-                        text-neutral-400
-                    "
-					>
-						Manage your Founders Club account.
-					</p>
-				</div>
+      <Container className="flex max-w-4xl flex-col">
+        <ProfileHeader name={user.name} email={user.email} image={user.image} />
 
-				<ProfileCard name={user.name} email={user.email} />
+        <Separator className="mt-12" />
 
-				<div className="flex justify-center">
-					<LogoutButton onLogout={logout} />
-				</div>
-			</main>
-		</>
-	);
+        <ProfileSection
+          title="Account"
+          description="The details you signed up with."
+        >
+          <DetailList
+            details={[
+              { label: "Name", value: user.name },
+              { label: "Email", value: user.email },
+              {
+                label: "Email status",
+                value: user.emailVerified ? "Verified" : "Not verified",
+              },
+            ]}
+          />
+        </ProfileSection>
+
+        <Separator />
+
+        <ProfileSection
+          title="Session"
+          description="Signing out ends your session on this device."
+        >
+          <LogoutButton onLogout={logout} />
+        </ProfileSection>
+      </Container>
+
+      <SiteFooter />
+    </main>
+  );
 }

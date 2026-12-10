@@ -1,41 +1,46 @@
-import { auth } from "@/lib/auth/server";
 import Link from "next/link";
+
+import { AuthShell } from "@/components/auth/auth-shell";
+import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth/server";
 
 // Server components using auth methods must be rendered dynamically
 export const dynamic = "force-dynamic";
 
 export default async function AuthPage() {
-	const { data: session } = await auth.getSession();
-	if (session?.user) {
-		return (
-			<div className="flex flex-col gap-2 min-h-screen items-center justify-center bg-gray-900">
-				<h1 className="mb-4 text-4xl">
-					Logged in as{" "}
-					<span className="font-bold underline">
-						{session.user.name}
-					</span>
-				</h1>
-			</div>
-		);
-	}
+  const { data: session } = await auth.getSession();
 
-	return (
-		<div className="flex flex-col gap-2 min-h-screen items-center justify-center bg-gray-900">
-			<h1 className="mb-4 text-4xl font-bold">Not logged in</h1>
-			<div className="flex item-center gap-2">
-				<Link
-					href="/auth/sign-up"
-					className="inline-flex text-lg text-indigo-400 hover:underline"
-				>
-					Sign-up
-				</Link>
-				<Link
-					href="/auth/sign-in"
-					className="inline-flex text-lg text-indigo-400 hover:underline"
-				>
-					Sign-in
-				</Link>
-			</div>
-		</div>
-	);
+  if (session?.user) {
+    return (
+      <AuthShell
+        title={`Signed in as ${session.user.name}`}
+        description="You can like films and join the discussion."
+      >
+        <div className="flex flex-wrap gap-3">
+          <Button asChild size="xl">
+            <Link href="/">Go to Founders TV</Link>
+          </Button>
+          <Button asChild size="xl" variant="outline">
+            <Link href="/profile">View profile</Link>
+          </Button>
+        </div>
+      </AuthShell>
+    );
+  }
+
+  return (
+    <AuthShell
+      title="You're not signed in"
+      description="Sign in or create an account to like films and join the discussion."
+    >
+      <div className="flex flex-wrap gap-3">
+        <Button asChild size="xl">
+          <Link href="/auth/sign-in">Sign in</Link>
+        </Button>
+        <Button asChild size="xl" variant="outline">
+          <Link href="/auth/sign-up">Create account</Link>
+        </Button>
+      </div>
+    </AuthShell>
+  );
 }

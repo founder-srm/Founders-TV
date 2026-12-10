@@ -1,27 +1,31 @@
 "use client";
 
 import { LogOut } from "lucide-react";
+import { useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 interface LogoutButtonProps {
-	onLogout: () => Promise<void>;
+  onLogout: () => Promise<void>;
 }
 
 export function LogoutButton({ onLogout }: LogoutButtonProps) {
-	return (
-		<Button
-			variant="destructive"
-			onClick={onLogout}
-			className="
-                h-12
-                rounded-full
-                px-8
-                text-base
-            "
-		>
-			<LogOut className="mr-2 h-5 w-5" />
-			Logout
-		</Button>
-	);
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <Button
+      variant="outline"
+      size="xl"
+      disabled={pending}
+      onClick={() => startTransition(onLogout)}
+    >
+      {pending ? (
+        <Spinner data-icon="inline-start" />
+      ) : (
+        <LogOut data-icon="inline-start" />
+      )}
+      Sign out
+    </Button>
+  );
 }

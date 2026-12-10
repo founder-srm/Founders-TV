@@ -1,205 +1,151 @@
 "use client";
 
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+
 interface CommentCardProps {
-	author: {
-		id: string;
-		name: string;
-		image?: string | null;
-	};
-	content: string;
-	createdAt: string;
-	isOwner?: boolean;
-	onUpdate?: (editedContent: string) => Promise<void>;
-	onDelete?: () => void;
+  author: {
+    id: string;
+    name: string;
+    image?: string | null;
+  };
+  content: string;
+  createdAt: string;
+  isOwner?: boolean;
+  onUpdate?: (editedContent: string) => Promise<void>;
+  onDelete?: () => void;
+  /** Position in the list, used to stagger the entrance. */
+  index?: number;
+}
+
+function formatCommentDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
 }
 
 export function CommentCard({
-	author,
-	content,
-	createdAt,
-	isOwner = false,
-	onUpdate,
-	onDelete,
+  author,
+  content,
+  createdAt,
+  isOwner = false,
+  onUpdate,
+  onDelete,
+  index = 0,
 }: CommentCardProps) {
-	const [isEditing, setIsEditing] = useState(false);
-	const [editedContent, setEditedContent] = useState(content);
-	const [saving, setSaving] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedContent, setEditedContent] = useState(content);
+  const [saving, setSaving] = useState(false);
 
-	return (
-		<article
-			className="
-                rounded-2xl sm:rounded-[28px]
-                border
-                border-white/10
-                bg-white/[0.035]
-                p-4 sm:p-6
-                backdrop-blur-xl
-                transition-all
-                duration-300
-                hover:border-white/20
-                w-full
-            "
-		>
-			{/* Header */}
+  async function save() {
+    if (!onUpdate) return;
+    try {
+      setSaving(true);
+      await onUpdate(editedContent.trim());
+      setIsEditing(false);
+    } catch {
+      console.error("Unable to save comment");
+    } finally {
+      setSaving(false);
+    }
+  }
 
-			<div className="flex items-start justify-between">
-				<div className="flex min-w-0 items-center gap-3 sm:gap-4">
-					<Avatar className="size-10 sm:size-12">
-						<AvatarImage src={author.image ?? undefined} />
+  return (
+    <article
+      style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
+      className="flex gap-4 py-6 animate-in fade-in slide-in-from-bottom-2 duration-500 ease-out fill-mode-both motion-reduce:animate-none"
+    >
+      <Avatar size="lg">
+        <AvatarImage src={author.image ?? undefined} alt="" />
+        <AvatarFallback>{author.name.charAt(0).toUpperCase()}</AvatarFallback>
+      </Avatar>
 
-						<AvatarFallback>{author.name[0]}</AvatarFallback>
-					</Avatar>
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex items-center justify-between gap-4">
+          <p className="flex items-baseline gap-3">
+            <span className="font-medium">{author.name}</span>
+            <time
+              dateTime={createdAt}
+              className="text-xs text-muted-foreground"
+            >
+              {formatCommentDate(createdAt)}
+            </time>
+          </p>
 
-					<div>
-						<h4
-							className="
-                                text-base font-semibold sm:text-lg
-                                text-white
-                            "
-						>
-							{author.name}
-						</h4>
+          {isOwner && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Comment options"
+                >
+                  <MoreHorizontal />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onClick={() => setIsEditing(true)}>
+                    <Pencil />
+                    Edit comment
+                  </DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" onClick={onDelete}>
+                    <Trash2 />
+                    Delete comment
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
 
-						<p
-							className="
-                                mt-1
-                                text-sm
-                                text-neutral-500
-                            "
-						>
-							{createdAt}
-						</p>
-					</div>
-				</div>
-
-				{isOwner && (
-					<DropdownMenu>
-						<DropdownMenuTrigger asChild>
-							<Button
-								variant="ghost"
-								size="icon"
-								className="
-									rounded-full
-									text-neutral-400
-									hover:bg-white/5
-									hover:text-white
-								"
-							>
-								<MoreHorizontal className="h-5 w-5" />
-							</Button>
-						</DropdownMenuTrigger>
-
-						<DropdownMenuContent
-							align="end"
-							className="
-								w-48
-								rounded-2xl
-								border-white/10
-								bg-background
-								text-white
-							"
-						>
-							<DropdownMenuItem
-								onClick={() => setIsEditing(true)}
-								className="cursor-pointer"
-							>
-								<Pencil className="mr-2 my-1 h-4 w-4" />
-								Edit Comment
-							</DropdownMenuItem>
-
-							<DropdownMenuItem
-								onClick={onDelete}
-								className="cursor-pointer text-red-400 focus:text-red-400"
-							>
-								<Trash2 className="mr-2 my-1 h-4 w-4" />
-								Delete Comment
-							</DropdownMenuItem>
-						</DropdownMenuContent>
-					</DropdownMenu>
-				)}
-			</div>
-
-			{/* Content */}
-
-			{isEditing ? (
-				<textarea
-					value={editedContent}
-					onChange={(e) => setEditedContent(e.target.value)}
-					maxLength={100}
-					rows={1}
-					className="
-						mt-6
-						w-full
-						resize-none
-						rounded-2xl
-						border
-						border-white/10
-						bg-white/5
-						p-4
-						text-base leading-7 sm:text-lg sm:leading-8
-						text-white
-						outline-none
-						transition
-						focus:border-white/30
-					"
-				/>
-			) : (
-				<div
-					className="
-						mt-6
-						whitespace-pre-wrap
-						text-base leading-7 sm:text-lg sm:leading-8
-						text-neutral-300
-					"
-				>
-					{content}
-				</div>
-			)}
-			<div className="mt-8 flex items-center justify-between">
-				{isEditing && (
-					<div className="flex gap-3">
-						<Button
-							variant="ghost"
-							onClick={() => {
-								setEditedContent(content);
-								setIsEditing(false);
-							}}
-						>
-							Cancel
-						</Button>
-
-						<Button
-							disabled={saving}
-							onClick={async () => {
-								if (!onUpdate) return;
-
-								try {
-									setSaving(true);
-									await onUpdate(editedContent.trim());
-									setSaving(false);
-
-									setIsEditing(false);
-								} catch {
-									console.log("Unable to save comment");
-								}
-							}}
-						>
-							Save Changes
-						</Button>
-					</div>
-				)}
-			</div>
-		</article>
-	);
+        {isEditing ? (
+          <div className="flex flex-col gap-3 animate-in fade-in duration-300 motion-reduce:animate-none">
+            <Textarea
+              value={editedContent}
+              onChange={(e) => setEditedContent(e.target.value)}
+              maxLength={100}
+              aria-label="Edit comment"
+            />
+            <div className="flex gap-2">
+              <Button disabled={saving} onClick={save}>
+                {saving && <Spinner data-icon="inline-start" />}
+                Save comment
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setEditedContent(content);
+                  setIsEditing(false);
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <p className="whitespace-pre-wrap leading-relaxed text-foreground/85">
+            {content}
+          </p>
+        )}
+      </div>
+    </article>
+  );
 }

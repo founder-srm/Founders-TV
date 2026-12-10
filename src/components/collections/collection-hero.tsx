@@ -1,191 +1,64 @@
-"use client";
 import Image from "next/image";
+import { ViewTransition } from "react";
+
+import { Container } from "@/components/layout/container";
+import { formatViews } from "@/components/video/video-card";
 
 interface CollectionHeroProps {
-	title: string;
-	subtitle: string;
-
-	heroImage: string;
-
-	totalVideos: number;
-
-	totalViews: number;
+  id: string;
+  title: string;
+  subtitle: string;
+  heroImage: string;
+  totalVideos: number;
+  totalViews: number;
 }
 
+// The event's title card: its name set large over a full-bleed still.
 export function CollectionHero({
-	title,
-	subtitle,
-	heroImage,
-	totalVideos,
-	totalViews,
+  id,
+  title,
+  subtitle,
+  heroImage,
+  totalVideos,
+  totalViews,
 }: CollectionHeroProps) {
-	return (
-		<section
-			className="
-				my-6 sm:my-10
-                relative
-                h-96 sm:h-130
-                overflow-hidden
-                rounded-3xl sm:rounded-[36px]
-                border
-                border-white/10
-            "
-		>
-			{/* Background Image */}
+  return (
+    // The whole banner is the shared element, matching the collection card.
+    <ViewTransition name={`collection-${id}`} share="title-card-morph">
+      <section className="relative isolate flex h-[78svh] min-h-[520px] w-full items-end overflow-hidden bg-muted">
+        {heroImage && (
+          <Image
+            src={heroImage}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="-z-20 object-cover"
+          />
+        )}
 
-			{heroImage && (
-				<Image
-					src={heroImage}
-					alt={title}
-					fill
-					priority
-					sizes="(min-width: 1280px) 1280px, 100vw"
-					className="object-cover"
-				/>
-			)}
+        <div className="absolute inset-0 -z-10 bg-linear-to-t from-background via-background/60 to-background/10" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-r from-background/70 via-transparent to-transparent" />
 
-			{/* Dark Overlay */}
-
-			<div
-				className="
-                    absolute
-                    inset-0
-                    bg-black/45
-                "
-			/>
-
-			{/* Left Gradient */}
-
-			<div
-				className="
-                    absolute
-                    inset-y-0
-                    left-0
-                    w-2/3
-                    bg-gradient-to-r
-                    from-black
-                    via-black/80
-                    to-transparent
-                "
-			/>
-
-			{/* Bottom Gradient */}
-
-			<div
-				className="
-                    absolute
-                    inset-x-0
-                    bottom-0
-                    h-52
-                    bg-gradient-to-t
-                    from-black
-                    to-transparent
-                "
-			/>
-
-			{/* Content */}
-
-			<div
-				className="
-                    relative
-                    z-10
-                    flex
-                    h-full
-                    items-end
-                "
-			>
-				<div className="space-y-6 p-6 sm:p-12">
-					<div>
-						<p
-							className="
-                                text-sm sm:text-xl
-                                text-neutral-300
-                            "
-						>
-							Event Collection
-						</p>
-
-						<h1
-							className="
-                                mt-2
-                                text-3xl sm:text-5xl
-                                font-bold
-                                tracking-tight
-                                text-white
-                            "
-						>
-							{title}
-						</h1>
-
-						<p
-							className="
-                                mt-3 line-clamp-3 text-base sm:text-xl
-                                text-neutral-300
-                            "
-						>
-							{subtitle}
-						</p>
-					</div>
-
-					<div className="flex gap-4">
-						<QuickStat
-							value={totalVideos.toLocaleString()}
-							label={totalVideos === 1 ? "Video" : "Videos"}
-						/>
-
-						<QuickStat
-							value={compactNumber.format(totalViews)}
-							label={totalViews === 1 ? "View" : "Views"}
-						/>
-					</div>
-				</div>
-			</div>
-		</section>
-	);
-}
-
-// 950 → "950", 1200 → "1.2K", 3400000 → "3.4M"
-const compactNumber = new Intl.NumberFormat("en", {
-	notation: "compact",
-	maximumFractionDigits: 1,
-});
-
-interface QuickStatProps {
-	value: string;
-	label: string;
-}
-
-function QuickStat({ value, label }: QuickStatProps) {
-	return (
-		<div
-			className="
-                rounded-2xl
-                border
-                border-white/10
-                bg-white/5
-                px-5
-                py-3
-                backdrop-blur-xl
-            "
-		>
-			<div
-				className="
-                    text-xl sm:text-2xl
-                    font-bold
-                    text-white
-                "
-			>
-				{value}
-			</div>
-
-			<div
-				className="
-                    text-sm
-                    text-neutral-400
-                "
-			>
-				{label}
-			</div>
-		</div>
-	);
+        <Container className="pb-14 sm:pb-20">
+          <div className="flex max-w-4xl flex-col gap-6">
+            <h1 className="font-serif text-[clamp(3.5rem,11vw,9rem)] leading-[0.85] tracking-tight text-balance">
+              {title}
+            </h1>
+            {subtitle && (
+              <p className="line-clamp-3 max-w-xl text-base leading-relaxed text-foreground/80 sm:text-lg">
+                {subtitle}
+              </p>
+            )}
+            <p className="flex gap-6 text-sm text-foreground/70">
+              <span>
+                {totalVideos} {totalVideos === 1 ? "film" : "films"}
+              </span>
+              <span>{formatViews(totalViews)}</span>
+            </p>
+          </div>
+        </Container>
+      </section>
+    </ViewTransition>
+  );
 }

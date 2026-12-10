@@ -1,232 +1,87 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { useActionState } from "react";
 
+import { AuthShell } from "@/components/auth/auth-shell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { signUpWithEmail } from "./actions";
 
 export default function SignUpForm() {
-	const [state, formAction, isPending] = useActionState(
-		signUpWithEmail,
-		null,
-	);
+  const [state, formAction, isPending] = useActionState(signUpWithEmail, null);
 
-	return (
-		<main
-			className="
-                flex
-                min-h-screen
-                items-center
-                justify-center
-                bg-background
-                px-4 sm:px-6
-            "
-		>
-			<form
-				action={formAction}
-				className="
-                    w-full
-                    max-w-md
-                    rounded-3xl sm:rounded-[32px]
-                    border
-                    border-white/10
-                    bg-white/[0.035]
-                    p-6 sm:p-10
-                    backdrop-blur-xl
-                "
-			>
-				<div className="text-center">
-					<h2
-						className="
-                            text-3xl
-                            font-bold
-                            text-white
-                        "
-					>
-						Create Account
-					</h2>
+  return (
+    <AuthShell
+      title="Create your account"
+      description="Join Founders TV to like films and take part in the discussion."
+    >
+      <form action={formAction}>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="name">Name</FieldLabel>
+            <Input
+              id="name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              required
+            />
+          </Field>
 
-					<p
-						className="
-                            mt-3
-                            text-neutral-400
-                        "
-					>
-						Join FC-TV and become part of the Founders Club
-						community.
-					</p>
-				</div>
+          <Field>
+            <FieldLabel htmlFor="email">Email</FieldLabel>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              placeholder="you@example.com"
+            />
+          </Field>
 
-				<div className="mt-5 space-y-6">
-					<div>
-						<label
-							htmlFor="name"
-							className="
-                                mb-2
-                                block
-                                text-sm
-                                font-medium
-                                text-neutral-300
-                            "
-						>
-							Name
-						</label>
+          <Field>
+            <FieldLabel htmlFor="password">Password</FieldLabel>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              required
+            />
+          </Field>
 
-						<input
-							id="name"
-							name="name"
-							type="text"
-							required
-							placeholder="John Doe"
-							className="
-                                h-12
-                                w-full
-                                rounded-xl
-                                border
-                                border-white/10
-                                bg-white/5
-                                px-4
-                                text-white
-                                placeholder:text-neutral-500
-                                outline-none
-                                transition
-                                focus:border-white/30
-                            "
-						/>
-					</div>
+          {state?.error && (
+            <Alert
+              variant="destructive"
+              className="animate-in fade-in slide-in-from-top-1 duration-300 motion-reduce:animate-none"
+            >
+              <CircleAlert />
+              <AlertDescription>{state.error}</AlertDescription>
+            </Alert>
+          )}
 
-					<div>
-						<label
-							htmlFor="email"
-							className="
-                                mb-2
-                                block
-                                text-sm
-                                font-medium
-                                text-neutral-300
-                            "
-						>
-							Email Address
-						</label>
-
-						<input
-							id="email"
-							name="email"
-							type="email"
-							required
-							placeholder="john@example.com"
-							className="
-                                h-12
-                                w-full
-                                rounded-xl
-                                border
-                                border-white/10
-                                bg-white/5
-                                px-4
-                                text-white
-                                placeholder:text-neutral-500
-                                outline-none
-                                transition
-                                focus:border-white/30
-                            "
-						/>
-					</div>
-
-					<div>
-						<label
-							htmlFor="password"
-							className="
-                                mb-2
-                                block
-                                text-sm
-                                font-medium
-                                text-neutral-300
-                            "
-						>
-							Password
-						</label>
-
-						<input
-							id="password"
-							name="password"
-							type="password"
-							required
-							placeholder="••••••••"
-							className="
-                                h-12
-                                w-full
-                                rounded-xl
-                                border
-                                border-white/10
-                                bg-white/5
-                                px-4
-                                text-white
-                                placeholder:text-neutral-500
-                                outline-none
-                                transition
-                                focus:border-white/30
-                            "
-						/>
-					</div>
-				</div>
-
-				{state?.error && (
-					<div
-						className="
-                            mt-6
-                            rounded-xl
-                            border
-                            border-red-500/20
-                            bg-red-500/10
-                            p-3
-                            text-sm
-                            text-red-400
-                        "
-					>
-						{state.error}
-					</div>
-				)}
-
-				<button
-					type="submit"
-					disabled={isPending}
-					className="
-                        mt-8
-                        h-12
-                        w-full
-                        rounded-full
-                        bg-white
-                        font-semibold
-                        text-black
-                        transition
-                        hover:bg-neutral-200
-                        disabled:opacity-50
-                    "
-				>
-					{isPending ? "Creating Account..." : "Create Account"}
-				</button>
-
-				<p
-					className="
-                        mt-8
-                        text-center
-                        text-sm
-                        text-neutral-400
-                    "
-				>
-					Already have an account?{" "}
-					<Link
-						href="/auth/sign-in"
-						className="
-                            font-medium
-                            text-white
-                            hover:underline
-                        "
-					>
-						Sign In
-					</Link>
-				</p>
-			</form>
-		</main>
-	);
+          <Field>
+            <Button type="submit" size="xl" disabled={isPending}>
+              {isPending && <Spinner data-icon="inline-start" />}
+              {isPending ? "Creating account" : "Create account"}
+            </Button>
+            <FieldDescription className="text-center">
+              Already have an account? <Link href="/auth/sign-in">Sign in</Link>
+            </FieldDescription>
+          </Field>
+        </FieldGroup>
+      </form>
+    </AuthShell>
+  );
 }
